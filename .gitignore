@@ -1,0 +1,25 @@
+# Kişisel ayarlar (API anahtarı içerir!)
+ayarlar.json
+.env
+
+# Videolar, altyazılar, çıktılar
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.sbv
+*.srt
+Projeler/
+logo.png
+
+# Python / PyInstaller
+__pycache__/
+*.pyc
+.venv/
+venv/
+build/
+dist/
+*.spec
+*.exe
+*.rar
+*.zip

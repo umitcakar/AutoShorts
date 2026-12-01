@@ -1,0 +1,17 @@
+{
+    "api_key": "",
+    "video_yolu": "",
+    "altyazi_yolu": "",
+    "oyun_adi": "",
+    "sohbet_baslangic": "00:00",
+    "sohbet_bitis": "00:00:00",
+    "kamera_modu": "2",
+    "ai_model": "gemini-2.5-flash",
+    "kesit_sayisi": 8,
+    "kanal_yazisi": "",
+    "kanal_etiketleri": "",
+    "kelime_duzeltmeler": {
+        "fayvem": "FiveM",
+        "Fayvem": "FiveM"
+    }
+}
