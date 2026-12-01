@@ -155,7 +155,7 @@ Altyazı Dökümü:
                 print(f"[BILGI] {parca_no + 1}/{parca_sayisi}. saat analiz edildi.")
                 break
             except Exception as e:
-                if deneme == 3:
+                if deneme == 3 or "API_KEY_INVALID" in str(e):
                     raise
                 bekleme = deneme * 10
                 print(f"[UYARI] Saatlik analiz tekrar denenecek ({deneme}/3), {bekleme} saniye bekleniyor: {e}")

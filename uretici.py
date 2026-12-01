@@ -28,6 +28,7 @@ for d in ["", "Oyun_Shorts", "Sohbet_Shorts", "temp_subs"]:
 
 METADATA_FILE = os.path.join(PROJE_KLASORU, f"{PROJE_ADI}_shorts_bilgileri.csv")
 GECMIS_ANLAR_DOSYASI = os.path.join(PROJE_KLASORU, "islenmis_konular_hafizasi.txt")
+FFMPEG = os.path.abspath("ffmpeg.exe") if os.path.exists("ffmpeg.exe") else "ffmpeg"
 
 
 def kutu(on_ek, ad, varsayilan):
@@ -152,7 +153,7 @@ def main():
             f_comp = filtre_olustur(kategori, has_logo, ass_ana, ass_kanal)
             input_args = ['-i', GIRIS_VIDEOSU] + (['-i', 'logo.png'] if has_logo else [])
 
-            subprocess.run(['ffmpeg', '-nostdin', '-ss', str(bas)] + input_args +
+            subprocess.run([FFMPEG, '-nostdin', '-ss', str(bas)] + input_args +
                            ['-t', str(bit - bas), '-filter_complex', f_comp, '-map', '[out]', '-map', '0:a?',
                             '-c:v', 'libx264', '-preset', 'ultrafast', '-y', cikti, '-loglevel', 'error'], check=True)
 

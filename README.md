@@ -16,6 +16,15 @@ büyük sarı altyazıları dikey bir videoya yerleştirir.
 - 🖱️ Sürükle-bırak layout editörü (kamera, oyun ekranı, logo ve altyazı konumu)
 - 🏷️ İsteğe bağlı `logo.png` veya kanal yazısı filigranı
 
+## 🚀 Hızlı Başlangıç (Python gerekmez)
+
+1. [Releases](https://github.com/umitcakar/AutoShorts/releases/latest) sayfasından **AutoShorts.exe** dosyasını indir
+   ve boş bir klasöre koy (ayarlar ve çıktılar bu klasöre kaydedilir).
+2. FFmpeg'i kur: PowerShell'de `winget install Gyan.FFmpeg` (ya da `ffmpeg.exe` dosyasını exe'nin yanına koy).
+3. `AutoShorts.exe`'yi çalıştır ve aşağıdaki [Kullanım](#kullanım) adımlarını izle.
+
+> Windows "bilinmeyen yayıncı" uyarısı verirse **Ek bilgi → Yine de çalıştır**'a tıkla (exe imzalı değil).
+
 ## Gereksinimler
 
 - Windows (Linux/macOS'ta da çalışması beklenir, ama Windows'ta test edildi)
@@ -23,7 +32,7 @@ büyük sarı altyazıları dikey bir videoya yerleştirir.
 - [FFmpeg](https://ffmpeg.org/download.html) (PATH'te olmalı — `ffmpeg -version` çalışmalı)
 - Ücretsiz bir [Gemini API anahtarı](https://aistudio.google.com/app/apikey)
 
-## Kurulum
+## Kaynak Koddan Kurulum
 
 ```bash
 git clone https://github.com/umitcakar/AutoShorts.git
@@ -96,11 +105,10 @@ Tüm ayarlar `ayarlar.json` dosyasında tutulur (arayüz bunu otomatik oluşturu
 
 ```bash
 pip install pyinstaller
-pyinstaller --noconsole --onefile arayuz.py
+pyinstaller --onefile --windowed --name AutoShorts --hidden-import uretici --hidden-import kamera_sec_tek --hidden-import kamera_sec_cift --hidden-import ortak --collect-submodules google.genai --exclude-module google.genai.tests arayuz.py
 ```
 
-Oluşan `dist/arayuz.exe` dosyasını diğer `.py` dosyalarının bulunduğu klasöre koy. Not: yardımcı scriptler
-yine sistemdeki Python ile çalıştırıldığı için bilgisayarda Python ve gereksinimler kurulu olmalıdır.
+Oluşan `dist/AutoShorts.exe` tek başına çalışır; yardımcı scriptler exe'nin içine gömülüdür.
 
 ## Lisans
 

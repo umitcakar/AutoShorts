@@ -1,4 +1,19 @@
-import sys, os, json, subprocess, threading
+import sys, os, json, subprocess, threading, shutil
+
+# Paketlenmiş .exe kendi kendini "--calistir <modul>" ile çağırarak yardımcı scriptleri çalıştırır,
+# böylece kullanıcının bilgisayarında Python kurulu olması gerekmez.
+if len(sys.argv) >= 3 and sys.argv[1] == "--calistir":
+    import runpy
+    if sys.stdout is None: sys.stdout = open(os.devnull, "w")
+    if sys.stderr is None: sys.stderr = sys.stdout
+    for akis in (sys.stdout, sys.stderr):
+        try: akis.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+        except Exception: pass
+    modul = sys.argv[2]
+    sys.argv = [sys.argv[0]]
+    runpy.run_module(modul, run_name="__main__")
+    sys.exit(0)
+
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
                              QLabel, QLineEdit, QPushButton, QRadioButton, QComboBox, 
                              QTextEdit, QFileDialog, QMessageBox, QDialog, QButtonGroup)
@@ -7,13 +22,19 @@ from PyQt5.QtGui import QPainter, QColor, QFont, QPixmap
 
 AYARLAR_DOSYASI = "ayarlar.json"
 
-if getattr(sys, "frozen", False):
-    PROGRAM_KLASORU = os.path.dirname(sys.executable)
-    PYTHON = "python"  # .exe olarak paketlendiğinde yardımcı scriptler sistemdeki Python ile çalışır
-else:
-    PROGRAM_KLASORU = os.path.dirname(os.path.abspath(__file__))
-    PYTHON = sys.executable
+DONDURULMUS = getattr(sys, "frozen", False)
+PROGRAM_KLASORU = os.path.dirname(sys.executable if DONDURULMUS else os.path.abspath(__file__))
 os.chdir(PROGRAM_KLASORU)
+
+
+def script_komutu(script):
+    if DONDURULMUS:
+        return [sys.executable, "--calistir", os.path.splitext(script)[0]]
+    return [sys.executable, "-u", script]
+
+
+def ffmpeg_var_mi():
+    return os.path.exists("ffmpeg.exe") or shutil.which("ffmpeg") is not None
 
 class Worker(QObject):
     log_signal = pyqtSignal(str)
@@ -24,7 +45,7 @@ class Worker(QObject):
         self.env = env
     def run(self):
         creationflags = 0x08000000 if os.name == 'nt' else 0
-        process = subprocess.Popen([PYTHON, "-u", self.script_name], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, creationflags=creationflags, env=self.env, bufsize=1, universal_newlines=True)
+        process = subprocess.Popen(script_komutu(self.script_name), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", creationflags=creationflags, env=self.env, bufsize=1)
         for line in iter(process.stdout.readline, ''):
             if line.strip(): self.log_signal.emit(line.strip())
         process.stdout.close()
@@ -293,12 +314,13 @@ class MainWindow(QMainWindow):
                 except: pass
 
     def get_clean_env(self):
-        env = os.environ.copy(); env.pop("PYTHONPATH", None); env.pop("PYTHONHOME", None); return env
+        env = os.environ.copy(); env.pop("PYTHONPATH", None); env.pop("PYTHONHOME", None)
+        env["PYTHONIOENCODING"] = "utf-8"; env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"; return env
 
     def select_cameras(self):
         self.save_settings()
         script = "kamera_sec_tek.py" if self.cam_group.checkedId() == 1 else "kamera_sec_cift.py"
-        subprocess.run([PYTHON, script], creationflags=0x08000000 if os.name == "nt" else 0, env=self.get_clean_env())
+        subprocess.run(script_komutu(script), creationflags=0x08000000 if os.name == "nt" else 0, env=self.get_clean_env())
         self.log("✅ Kameralar seçildi.")
 
     def open_editor(self):
@@ -346,6 +368,10 @@ class MainWindow(QMainWindow):
         self.log(f"✅ {'Tek' if is_single_cam else 'Çift'} Kamera Layout başarıyla kaydedildi.")
 
     def start_system(self):
+        if not ffmpeg_var_mi():
+            return QMessageBox.critical(self, "FFmpeg bulunamadı",
+                "FFmpeg kurulu değil.\n\nKurmak için: winget install Gyan.FFmpeg\n"
+                "veya ffmpeg.exe dosyasını programın yanına koyun.")
         self.save_settings()
         script = "uretici.py"
         self.btn_start.setEnabled(False); self.log(f"\n🚀 SİSTEM BAŞLATILIYOR ({script}) 🚀")
