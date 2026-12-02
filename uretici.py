@@ -75,7 +75,7 @@ def otomatik_duzen(profil, sahne):
             oyun["w"] = min(k["x"] for k in sag) - 4 - oyun["x"]
 
     n = max(1, len(kameralar))
-    kam_g = 1080 / n if n > 1 else 540
+    kam_g = 1080 / n if n > 1 else 720
     kam_h = max((kam_g * k["h"] / k["w"] for k in kameralar), default=0)
     # Oyunu dikey ekranda daha büyük göstermek için yanlardan kırp (en fazla %40), alttaki boşluğu doldur
     hedef_h = 1920 - 100 - kam_h - 380
@@ -119,7 +119,7 @@ def main():
 
     from google import genai
     import sahne as sahne_modulu
-    from indir import yayini_indir, chat_yogunlugu
+    from indir import yayini_indir, chat_yogunlugu, ses_yogunlugu
 
     proje = proje_adi()
     proje_klasoru = os.path.join("Projeler", proje)
@@ -141,11 +141,12 @@ def main():
     if not os.path.exists(video):
         print(f"[HATA] Video bulunamadi: {video}")
         return 1
-    if not altyazi or not os.path.exists(altyazi):
-        print("[HATA] Altyazi bulunamadi. YouTube linki kullanin (otomatik altyazi iner) veya .sbv dosyasi secin.")
-        return 1
-
-    segments_list = altyazi_oku(altyazi, KELIME_DUZELTMELER)
+    if altyazi and os.path.exists(altyazi):
+        segments_list = altyazi_oku(altyazi, KELIME_DUZELTMELER)
+    else:
+        from desifre import desifre_et
+        segments_list = desifre_et(video, os.path.join(proje_klasoru, "desifre.json"), KELIME_DUZELTMELER,
+                                   ipucu=video_basligi)
     print(f"[BILGI] Altyazi okundu: {len(segments_list)} satir.")
     if not segments_list:
         print("[HATA] Altyazi dosyasindan hic satir okunamadi.")
@@ -167,7 +168,8 @@ def main():
     print(f"[BILGI] Gemini en iyi anlari ariyor ({AI_MODEL})...")
     try:
         secilen_anlar = anlari_bul(client, AI_MODEL, segments_list, analiz["cizelge"], gecmis, KANAL_ETIKETLERI,
-                                   KESIT_SAYISI, video_basligi, chat_yogunlugu(chat))
+                                   KESIT_SAYISI, video_basligi, chat_yogunlugu(chat),
+                                   ses_yogunlugu=ses_yogunlugu(video, FFMPEG))
     except Exception as e:
         print(f"[HATA] (Yapay Zeka): {e}")
         return 1

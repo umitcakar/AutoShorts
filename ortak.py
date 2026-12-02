@@ -202,7 +202,7 @@ def chat_zirveleri(yogunluk, bas, bit, adet=8):
 
 
 def anlari_bul(client, model, segments_list, cizelge, gecmis_konular_metni, kanal_etiketleri="",
-               toplam_kesit=8, video_basligi="", chat_yogunlugu=None, parca_suresi=3600):
+               toplam_kesit=8, video_basligi="", chat_yogunlugu=None, parca_suresi=3600, ses_yogunlugu=None):
     """Her sohbet/oyun parçasını ayrı ayrı Gemini'ye sorar; en yüksek puanlı `toplam_kesit` anı döndürür.
 
     Her anın içine "sahne" ve "oyun" alanları eklenir; sahne değişimini kesen anlar elenir.
@@ -233,13 +233,18 @@ def anlari_bul(client, model, segments_list, cizelge, gecmis_konular_metni, kana
             if zirveler:
                 chat_notu = ("\nİzleyici chat'inin birden hızlandığı anlar (genelde komik/heyecanlı anları gösterir): " +
                              ", ".join(f"{sn}. saniye ({n} mesaj/10 sn)" for sn, n in zirveler) + "\n")
+            ses_zirveleri = chat_zirveleri(ses_yogunlugu, bas, bit, adet=10)
+            if ses_zirveleri:
+                chat_notu += ("\nSesin birden yükseldiği anlar (bağırma, kahkaha, heyecan olabilir): " +
+                              ", ".join(f"{sn}. saniye" for sn, _ in ses_zirveleri) + "\n")
             prompt = f"""Sen profesyonel bir YouTube Shorts editörü ve SEO uzmanısın.
 Yayın başlığı: "{video_basligi}". {sahne_tarifi}
 Aşağıdaki altyazı dökümünden {istenen} adet, 15-60 saniyelik, tek başına izlenince anlaşılan, komik, fail,
 heyecanlı veya merak uyandıran kesit bul. Her kesite 1-10 arası "puan" ver (10 = viral olabilir).{chat_notu}
 KURALLAR:
 1. Önceki videolarda işlenen konulardan uzak dur: {gecmis_konular_metni}
-2. Başlıklar ilgi çekici ve tıklanabilir olsun, Türkçe olsun. Hiçbir alanda emoji kullanma.
+2. Başlıklar ilgi çekici ve tıklanabilir olsun, Türkçe olsun. Türkçe karakterleri (ç, ğ, ı, ö, ş, ü) doğru kullan,
+   yazım hatası yapma. Hiçbir alanda emoji kullanma.
 3. {etiket_kurali}
 4. Başlangıç ve bitiş, dökümdeki mutlak saniye değerleri olmalı; kesit bir cümlenin ortasında başlamasın/bitmesin.
 

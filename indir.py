@@ -16,12 +16,22 @@ def yayini_indir(url, klasor, dil="tr"):
             "format": "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]/b", "merge_output_format": "mp4",
             "writesubtitles": True, "writeautomaticsub": True,
             "subtitleslangs": [f"{dil}.*", dil, "live_chat"], "subtitlesformat": "json3/vtt/best",
-            "ignoreerrors": "only_download", "quiet": True, "noprogress": True,
+            "quiet": True, "noprogress": True, "retries": 10, "fragment_retries": 10,
         }
         if os.path.exists("ffmpeg.exe"):
             ayarlar["ffmpeg_location"] = os.path.abspath("ffmpeg.exe")
+        # YouTube artık bir JavaScript çalıştırıcısı istiyor (deno veya node); hangisi kuruluysa kullan
+        import shutil
+        calistiricilar = {ad: {} for ad in ("deno", "node") if shutil.which(ad)}
+        if calistiricilar:
+            ayarlar["js_runtimes"] = calistiricilar
+            ayarlar["remote_components"] = ["ejs:github"]
+        else:
+            print("[UYARI] Deno/Node.js bulunamadi; YouTube indirmesi basarisiz olursa 'winget install DenoLand.Deno' ile kurun.")
         with yt_dlp.YoutubeDL(ayarlar) as ydl:
             ydl.download([url])
+        if not os.path.exists(os.path.join(klasor, "kaynak.mp4")):
+            raise RuntimeError("Yayin indirilemedi. yt-dlp'yi guncelleyin: pip install -U yt-dlp")
     else:
         print("[BILGI] Yayin daha once indirilmis, tekrar indirilmiyor.")
 
@@ -40,6 +50,28 @@ def yayini_indir(url, klasor, dil="tr"):
         "baslik": bilgi.get("title", ""),
         "aciklama": bilgi.get("description", ""),
     }
+
+
+def ses_yogunlugu(video, ffmpeg="ffmpeg", pencere=10):
+    """Her `pencere` saniyedeki ses yüksekliği (RMS, 0-1000 ölçekli): {saniye_baslangici: deger}.
+    Sesin ani yükseldiği yerler çoğu zaman bağırma/kahkaha anlarıdır."""
+    import subprocess
+    import numpy as np
+    oran = 8000
+    blok = oran * pencere * 2  # 16-bit mono
+    sonuc = {}
+    p = subprocess.Popen([ffmpeg, "-nostdin", "-loglevel", "error", "-i", video, "-vn", "-ac", "1", "-ar", str(oran),
+                          "-f", "s16le", "-"], stdout=subprocess.PIPE)
+    sn = 0
+    while True:
+        veri = p.stdout.read(blok)
+        if len(veri) < 2:
+            break
+        ornek = np.frombuffer(veri[: len(veri) // 2 * 2], dtype=np.int16).astype(np.float32)
+        sonuc[sn] = int(np.sqrt(np.mean(ornek ** 2)) / 32.768)
+        sn += pencere
+    p.wait()
+    return sonuc
 
 
 def chat_yogunlugu(chat_dosyasi, pencere=10):
