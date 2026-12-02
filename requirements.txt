@@ -4,3 +4,4 @@ google-genai>=1.0
 tqdm>=4.66
 yt-dlp>=2025.1
 numpy
+faster-whisper>=1.1
