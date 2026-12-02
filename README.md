@@ -1,19 +1,26 @@
 # AutoShorts 🎬
 
-Uzun YouTube / Twitch yayın kayıtlarından **otomatik dikey Shorts (1080x1920)** üreten masaüstü araç.
+Uzun YouTube yayın kayıtlarından **tam otomatik dikey Shorts (1080x1920)** üreten masaüstü araç.
 
-Yayının altyazısını Google **Gemini** yapay zekasına verir; o da komik, heyecanlı veya "fail" anları bulur, her biri için
-başlık, açıklama ve etiket yazar. Program bu anları **FFmpeg** ile keser; kameraları, oyun ekranını, logonu ve
-büyük sarı altyazıları dikey bir videoya yerleştirir.
+Yayın linkini yapıştırırsın, gerisini program yapar:
+
+1. Yayını **video + otomatik altyazı + canlı chat kaydı** ile indirir (yt-dlp).
+2. Google **Gemini** ile yayının hangi kısmının **sohbet**, hangisinin **oyun**, hangisinin **ara/bekleme ekranı**
+   olduğunu ve her sahnede **kameraların nerede** olduğunu kendisi bulur. Elle kamera seçmek yok.
+3. Her bölümden en komik/heyecanlı anları seçer. **Chat'in birden hızlandığı anlar** ipucu olarak kullanılır.
+4. Her anı, kendi sahnesine uygun otomatik yerleşimle dikey videoya çevirir (oyunda kameralar üstte, oyun altta;
+   sohbette kameralar alt alta) ve büyük sarı altyazılar ekler.
+5. Her Short'a başlık, açıklama, etiket yazar ve **hangi YouTube kanalına gideceğini** belirler.
 
 ## Özellikler
 
-- 🤖 Gemini ile en iyi 15–60 saniyelik kesitleri otomatik seçme (uzun yayınlar saatlik parçalara bölünerek analiz edilir)
-- 📝 Her Short için SEO uyumlu başlık, açıklama ve etiketler (`.csv` olarak kaydedilir)
+- 🔗 YouTube linkinden indirme (altyazı ve chat dahil); bilgisayardaki video + `.sbv`/`.vtt` altyazı da desteklenir
+- 🎥 Otomatik sahne tespiti: yayın içinde sohbet ↔ oyun arasında kaç kez geçilirse geçilsin
+- 📷 Otomatik kamera tespiti (tek veya çok kameralı düzenler)
+- 💬 Chat yoğunluğu ile komik an tespiti
+- 📺 Çok kanallı yönlendirme: sohbet kısımları sohbet kanalına, oyunlar oyuna göre ilgili kanala
+- 📝 Her Short için SEO uyumlu başlık, açıklama, etiketler ve puan (`.csv`)
 - 🧠 Hafıza: Daha önce işlenen konular tekrar seçilmez
-- 📷 **Tek kamera** ve **çift kamera** (iki yayıncı) düzenleri
-- 💬 "Sohbet" ve "Oyun" bölümleri için ayrı yerleşimler (yayının başındaki sohbet kısmı otomatik ayrılır)
-- 🖱️ Sürükle-bırak layout editörü (kamera, oyun ekranı, logo ve altyazı konumu)
 - 🏷️ İsteğe bağlı `logo.png` veya kanal yazısı filigranı
 
 ## 🚀 Hızlı Başlangıç (Python gerekmez)
@@ -28,9 +35,9 @@ büyük sarı altyazıları dikey bir videoya yerleştirir.
 ## Gereksinimler
 
 - Windows (Linux/macOS'ta da çalışması beklenir, ama Windows'ta test edildi)
-- Python 3.10+
-- [FFmpeg](https://ffmpeg.org/download.html) (PATH'te olmalı — `ffmpeg -version` çalışmalı)
+- [FFmpeg](https://ffmpeg.org/download.html) (`ffmpeg -version` çalışmalı)
 - Ücretsiz bir [Gemini API anahtarı](https://aistudio.google.com/app/apikey)
+- Kaynak koddan çalıştırmak için Python 3.10+
 
 ## Kaynak Koddan Kurulum
 
@@ -38,74 +45,67 @@ büyük sarı altyazıları dikey bir videoya yerleştirir.
 git clone https://github.com/umitcakar/AutoShorts.git
 cd AutoShorts
 pip install -r requirements.txt
-```
-
-FFmpeg'i Windows'ta kurmanın en kolay yolu:
-
-```bash
-winget install Gyan.FFmpeg
+python arayuz.py
 ```
 
 ## Kullanım
 
-```bash
-python arayuz.py
-```
-
 1. **Gemini API Key** alanına anahtarını gir (ya da `GEMINI_API_KEY` ortam değişkenini ayarla).
-2. **Video Dosyası**: Yayın kaydını seç (`.mp4`, `.mkv`, `.avi`).
-3. **Altyazı (.sbv)**: YouTube Studio → Altyazılar → videonun altyazısını **.sbv** olarak indir ve seç.
-4. **Oyun Adı**, isteğe bağlı **Kanal Yazısı** ve **Etiketler**'i doldur.
-5. **Sohbet Başlangıç** ve **Sohbet Bitiş / Oyun Başlangıcı** zamanlarını gir (`dd:ss` veya `ss:dd:ss`).
-   Bu ikisinin arasındaki kesitler "Sohbet", sonrası "Oyun" düzeniyle üretilir.
-6. **Kamera Modu**'nu seç (Tek / Çift).
-7. **🎯 1. Kameraları Seç**: Videodan bir kare açılır; fareyle kamera alanını çiz ve **ENTER**'a bas
-   (çift kamerada sırayla 4 seçim: sohbet sol/sağ, oyun sol/sağ).
-8. **🎬 2. Layout Ayarla**: Sohbet ve Oyun modu için kutuları sürükle, kırmızı köşeden boyutlandır, **Kaydet**.
-9. **🚀 3. Sistemi Başlat**.
+2. **📺 Kanallar** butonuyla kanallarını tanımla:
+   - **Sohbet / IRL**: oyun oynanmayan sohbet kısımları buraya gider.
+   - **Belirli oyun(lar)**: oyun adlarını virgülle yaz (ör. `dark souls, elden ring`); bu oyunlar buraya gider.
+   - **Diğer oyunlar**: hiçbir kanalla eşleşmeyen oyunlar buraya gider.
+3. **Yayın linki** alanına YouTube yayınının linkini yapıştır.
+4. **🚀 BAŞLAT**'a bas.
 
-Çıktılar şuraya kaydedilir:
+İlk çalıştırmada program, bulduğu kamera kutularını `kamera_kontrol.jpg` olarak kaydeder; bir göz atıp doğru
+olduğundan emin olabilirsin. Sahne analizi `sahneler.json` dosyasına kaydedilir; aynı yayın tekrar işlenirse
+yeniden yapılmaz (yeniden yapmak için bu dosyayı sil).
+
+Çıktılar:
 
 ```
-Projeler/<video_adi>/
+Projeler/<video_id>/
+├── kaynak/                             # indirilen video, altyazı ve chat
 ├── Sohbet_Shorts/*.mp4
 ├── Oyun_Shorts/*.mp4
-├── <video_adi>_shorts_bilgileri.csv   # başlık, açıklama, etiketler
-└── islenmis_konular_hafizasi.txt      # tekrar seçilmemesi için hafıza
+├── <video_id>_shorts_bilgileri.csv    # başlık, açıklama, etiketler, kanal, puan
+├── sahneler.json                       # sahne çizelgesi ve kamera konumları
+├── kamera_kontrol.jpg                  # bulunan kameraların kontrol görüntüsü
+└── islenmis_konular_hafizasi.txt
 ```
 
 ### Logo
 
-Program klasörüne bir `logo.png` koyarsan videolara logo olarak eklenir. Yoksa ve **Kanal Yazısı** doluysa,
+Program klasörüne bir `logo.png` koyarsan videolara logo olarak eklenir. Yoksa ve **Kanal yazısı** doluysa,
 logonun yerine o yazı yazılır.
 
 ## Ayarlar
 
 Tüm ayarlar `ayarlar.json` dosyasında tutulur (arayüz bunu otomatik oluşturur). Örnek için
-[`ayarlar.example.json`](ayarlar.example.json) dosyasına bak. Arayüzde olmayan bazı ek ayarlar:
+[`ayarlar.example.json`](ayarlar.example.json) dosyasına bak. Arayüzde olmayan ek ayar:
 
 | Anahtar | Açıklama |
 |---|---|
-| `ai_model` | Kullanılacak Gemini modeli (varsayılan `gemini-2.5-flash`) |
-| `kesit_sayisi` | Bir videodan istenecek toplam kesit sayısı (varsayılan 8) |
 | `kelime_duzeltmeler` | Otomatik altyazıda sık yanlış yazılan kelimeler için `{"yanlis": "dogru"}` düzeltmeleri |
 
-> ⚠️ `ayarlar.json` API anahtarını içerir ve `.gitignore`'da listelenmiştir. Bu dosyayı kimseyle paylaşma.
+> ⚠️ `ayarlar.json` API anahtarını ve kanal adlarını içerir; `.gitignore`'da listelenmiştir. Kimseyle paylaşma.
 
 ## Dosyalar
 
 | Dosya | Görevi |
 |---|---|
-| `arayuz.py` | PyQt5 arayüzü ve layout editörü |
-| `kamera_sec_tek.py` / `kamera_sec_cift.py` | Videodan kamera bölgelerini seçme (OpenCV) |
-| `uretici.py` | Altyazıyı okur, Gemini'ye sorar, FFmpeg ile Shorts'ları üretir |
-| `ortak.py` | Ortak yardımcı fonksiyonlar |
+| `arayuz.py` | PyQt5 arayüzü |
+| `uretici.py` | Ana akış: indirme → sahne analizi → an seçimi → render |
+| `indir.py` | yt-dlp ile yayın, altyazı ve chat indirme |
+| `sahne.py` | Sohbet/oyun/ara sahnelerini ve kamera konumlarını bulma |
+| `ortak.py` | Altyazı okuma, Gemini an seçimi, kanal seçimi, yardımcılar |
 
 ## .exe Oluşturma (isteğe bağlı)
 
 ```bash
 pip install pyinstaller
-pyinstaller --onefile --windowed --name AutoShorts --hidden-import uretici --hidden-import kamera_sec_tek --hidden-import kamera_sec_cift --hidden-import ortak --collect-submodules google.genai --exclude-module google.genai.tests arayuz.py
+pyinstaller --onefile --windowed --name AutoShorts --hidden-import uretici --hidden-import ortak --hidden-import sahne --hidden-import indir --collect-submodules google.genai --exclude-module google.genai.tests --collect-submodules yt_dlp arayuz.py
 ```
 
 Oluşan `dist/AutoShorts.exe` tek başına çalışır; yardımcı scriptler exe'nin içine gömülüdür.

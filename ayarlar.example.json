@@ -1,17 +1,39 @@
 {
-    "api_key": "",
-    "video_yolu": "",
+    "kaynak": "https://www.youtube.com/watch?v=VIDEO_ID",
     "altyazi_yolu": "",
-    "oyun_adi": "",
-    "sohbet_baslangic": "00:00",
-    "sohbet_bitis": "00:00:00",
-    "kamera_modu": "2",
+    "api_key": "",
     "ai_model": "gemini-2.5-flash",
     "kesit_sayisi": 8,
     "kanal_yazisi": "",
     "kanal_etiketleri": "",
+    "kanallar": [
+        {
+            "ad": "Sohbet Kanalim",
+            "tur": "sohbet",
+            "oyunlar": []
+        },
+        {
+            "ad": "Minecraft Kanalim",
+            "tur": "oyun",
+            "oyunlar": [
+                "minecraft"
+            ]
+        },
+        {
+            "ad": "Dark Souls Kanalim",
+            "tur": "oyun",
+            "oyunlar": [
+                "dark souls",
+                "elden ring"
+            ]
+        },
+        {
+            "ad": "Diger Oyunlar Kanalim",
+            "tur": "diger",
+            "oyunlar": []
+        }
+    ],
     "kelime_duzeltmeler": {
-        "fayvem": "FiveM",
-        "Fayvem": "FiveM"
+        "fayvem": "FiveM"
     }
 }
